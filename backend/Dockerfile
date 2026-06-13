@@ -1,12 +1,12 @@
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml mvnw ./
+COPY pom.xml ./
 COPY .mvn .mvn
 COPY src src
-RUN chmod +x mvnw && ./mvnw -DskipTests package
-FROM eclipse-temurin:25-jre
+RUN mvn -DskipTests clean package
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-RUN useradd --system --create-home --shell /usr/sbin/nologin appuser
+RUN addgroup -S appuser && adduser -S appuser -G appuser
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 USER appuser
